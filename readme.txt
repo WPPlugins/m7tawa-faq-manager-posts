@@ -1,0 +1,123 @@
+=== M7tawa FAQ Manager for Posts ===
+Contributors: aymanabdullahdev
+Tags: faq, schema, faqpage, accordion, seo
+Requires at least: 6.2
+Tested up to: 7.0
+Requires PHP: 7.4
+Stable tag: 2.0.4
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Create lightweight, accessible FAQ sections with manual or bulk entry and optional FAQPage schema.
+
+== Description ==
+
+M7tawa FAQ Manager for Posts adds a lightweight FAQ manager to supported WordPress content types.
+
+Features:
+
+* Up to 10 questions and answers per post.
+* Manual entry plus fast bulk entry using alternating question/answer lines.
+* Drag-and-drop ordering without jQuery.
+* Classic Editor meta box.
+* Dynamic Gutenberg block using the same saved FAQ data.
+* Automatic display before or after content.
+* Manual display using the block or `[m7tawa_faq]` shortcode.
+* Responsive, accessible accordion.
+* RTL and LTR support.
+* Light and dark color-scheme support.
+* Optional Schema.org FAQPage JSON-LD.
+* Import, export, and reset settings.
+* No Bootstrap, jQuery, or external libraries.
+
+== Installation ==
+
+1. Upload the plugin folder to `/wp-content/plugins/` or install the ZIP from Plugins > Add New.
+2. Activate “M7tawa FAQ Manager for Posts”.
+3. Open Settings > M7tawa FAQ to choose the display position, style, schema option, and content types.
+4. Edit a post and add questions manually or use Bulk Entry in the “Frequently Asked Questions” meta box.
+
+== Frequently Asked Questions ==
+
+= Does the plugin output schema when there are no FAQs? =
+
+No. FAQPage JSON-LD is generated only when the current item has at least one complete question and answer.
+
+= Can I place the FAQ manually? =
+
+Yes. Select “Manual only” in settings, then use the Gutenberg block or `[m7tawa_faq]` shortcode.
+
+= Does it require jQuery? =
+
+No. All interactions use lightweight vanilla JavaScript.
+
+== Privacy ==
+
+M7tawa FAQ Manager for Posts does not send data to external services, does not set tracking cookies, and does not create custom database tables. FAQ content and plugin settings stay in the WordPress site database.
+
+== Translations ==
+
+The plugin uses standard WordPress internationalization functions. English is the source language. Translations are handled through the standard WordPress.org translation system at translate.wordpress.org.
+
+== Changelog ==
+
+= 2.0.4 =
+* Unified plugin-created PHP identifiers, hooks, handles, nonces, admin actions, DOM identifiers, and stored data under the distinctive M7tawa FAQ naming system.
+* Migrated global settings to `m7tawafaq_settings` while retaining the legacy option for safe rollback.
+* Added lazy, non-destructive migration of legacy FAQ post meta into the new `_m7tawafaq_` keys; legacy post meta is not deleted during migration.
+* Kept the public shortcode as `[m7tawa_faq]` and the approved slug `m7tawa-faq-manager-posts`.
+* Renamed internal class files and front-end/admin selectors for consistent project identity.
+* Removed the duplicate Plugin URI header and retained `Author URI: https://m7tawa.com`.
+* No custom database tables or background site-wide migration scans were added.
+
+= 2.0.3 =
+* Renamed the plugin to M7tawa FAQ Manager for Posts and prepared the distinctive slug `m7tawa-faq-manager-posts` for WordPress.org review.
+* Updated the plugin header, readme, Text Domain, settings page slug, Gutenberg block namespace, and all related references to the new identity.
+* Introduced the uniquely prefixed `[m7tawa_faq]` shortcode for manual output.
+* Removed bundled `.po` and `.mo` translation files so translations can be managed through translate.wordpress.org.
+* Corrected the WordPress.org contributor username to `aymanabdullahdev`.
+* Preserved legacy settings and post meta for backward compatibility during the identity transition.
+* No changes to front-end FAQ HTML, FAQPage schema structure, manual/bulk entry logic, styles, or stored FAQ content.
+
+= 2.0.2 =
+* Repository compliance maintenance based on Plugin Check results; no changes to saved FAQ data or front-end FAQ structure.
+* Added translator comments for placeholder strings used by PHP and JavaScript.
+* Documented and suppressed read-only nonce false positives in admin notices while keeping state-changing actions nonce protected.
+* Clarified recursive sanitization of nested FAQ and per-post option input after nonce and capability checks.
+* Removed the no-longer-needed manual load_plugin_textdomain() call and rely on WordPress just-in-time translation loading.
+* Prefixed template and uninstall local variables to follow WordPress naming conventions.
+* Updated Tested up to to WordPress 7.0 after successful testing on WordPress 7.0.4.
+
+= 2.0.1 =
+* Repository-readiness maintenance release with no changes to saved FAQ data or front-end FAQ structure.
+* Improved WordPress internationalization flow for English and Arabic administration screens.
+* Removed the duplicate custom settings-saved notice and rely on the standard WordPress settings notice.
+* Kept all FAQ HTML, accordion behavior, bulk/manual entry, styling options, and FAQPage schema behavior compatible with 2.0.0.
+
+= 2.0.0 =
+* Added Bulk Entry while keeping the complete Manual Entry workflow.
+* Paste alternating question and answer lines and convert them into normal FAQ items in one click.
+* Blank lines are ignored, incomplete pairs are rejected, and the existing 10-question limit is respected.
+* Bulk-created items use the exact same stored data, server-rendered HTML, accordion, and FAQPage schema as manual items.
+* Fixed repeated settings-saved messages.
+* No new database tables, AJAX requests, or site-wide scans.
+
+= 1.3.0 =
+* New lightweight style presets, typography and spacing controls.
+* Optional numbering, title tag selection, and animation controls.
+* Simpler editor controls with up/down arrows and no add-at-top button.
+* FAQ text remains server-rendered HTML in the article with matching FAQPage schema.
+
+= 1.2.0 =
+* Live settings preview and optional custom colors.
+* Unsaved-change warnings and duplicate-question detection.
+* Better mobile reordering and add-at-top controls.
+* Direct post preview and improved copy workflow.
+* Collapsible settings sections and clearer saved-state feedback.
+* No new database tables or site-wide scans.
+
+= 1.1.1 =
+* Added a Settings link, Arabic plugin description, question counter, validation warnings, delete confirmation, and shortcode copy button.
+
+= 1.1.0 =
+* Added per-post controls, accordion options, copy question, accessibility improvements, and duplicate output protection.
