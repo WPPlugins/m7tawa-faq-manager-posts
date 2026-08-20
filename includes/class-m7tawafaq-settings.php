@@ -166,7 +166,7 @@ class M7tawaFAQ_Settings {
 		<div class="wrap m7tawafaq-settings-wrap">
 			<div class="m7tawafaq-settings-header">
 				<div class="m7tawafaq-logo" aria-hidden="true"><svg viewBox="0 0 64 64" role="img"><rect x="4" y="4" width="56" height="56" rx="14" fill="currentColor"/><path d="M20 20h24v6H20zm0 12h18v6H20zm0 12h12v6H20z" fill="#fff"/><circle cx="46" cy="45" r="7" fill="#fff"/><path d="M43 45h6M46 42v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
-				<div><h1><?php esc_html_e( 'M7tawa FAQ Manager for Posts', 'm7tawa-faq-manager-posts' ); ?></h1><p><?php esc_html_e( 'Create accessible FAQs and FAQPage schema without heavy dependencies.', 'm7tawa-faq-manager-posts' ); ?></p><span class="m7tawafaq-version-badge"><?php echo esc_html( $version_label ); ?></span></div>
+				<div><h1><?php esc_html_e( 'M7tawa FAQ Manager for Posts', 'm7tawa-faq-manager-posts' ); ?></h1><p><?php esc_html_e( 'Organize questions and answers with an accessible accordion and optional FAQPage markup.', 'm7tawa-faq-manager-posts' ); ?></p><span class="m7tawafaq-version-badge"><?php echo esc_html( $version_label ); ?></span></div>
 			</div>
 			<div class="m7tawafaq-settings-grid">
 				<div>
@@ -211,6 +211,7 @@ class M7tawaFAQ_Settings {
 
 					<details class="m7tawafaq-card m7tawafaq-settings-section"><summary><span><?php esc_html_e( 'Schema and content types', 'm7tawa-faq-manager-posts' ); ?></span></summary><div class="m7tawafaq-section-body">
 						<label class="m7tawafaq-check"><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[enable_schema]" value="1" <?php checked( $settings['enable_schema'], 1 ); ?>><span><?php esc_html_e( 'Enable FAQPage schema', 'm7tawa-faq-manager-posts' ); ?></span></label>
+						<p class="description"><?php esc_html_e( 'Adds optional Schema.org FAQPage structured data that matches the visible FAQ content. Google no longer displays FAQ rich results.', 'm7tawa-faq-manager-posts' ); ?></p>
 						<label class="m7tawafaq-check"><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[skip_external_faq_schema]" value="1" <?php checked( $settings['skip_external_faq_schema'], 1 ); ?>><span><?php esc_html_e( 'Skip plugin schema when a known FAQ block is detected', 'm7tawa-faq-manager-posts' ); ?></span></label>
 						<p class="description"><?php esc_html_e( 'This checks only the current post content for common Yoast and Rank Math FAQ blocks. It is disabled by default.', 'm7tawa-faq-manager-posts' ); ?></p>
 						<fieldset class="m7tawafaq-field"><legend><?php esc_html_e( 'Content types', 'm7tawa-faq-manager-posts' ); ?></legend><div class="m7tawafaq-post-types"><?php foreach ( $post_types as $post_type ) : if ( 'attachment' === $post_type->name ) { continue; } ?><label class="m7tawafaq-check"><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[post_types][]" value="<?php echo esc_attr( $post_type->name ); ?>" <?php checked( in_array( $post_type->name, $settings['post_types'], true ) ); ?>><span><?php echo esc_html( $post_type->labels->singular_name ); ?></span></label><?php endforeach; ?></div></fieldset>

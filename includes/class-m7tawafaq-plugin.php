@@ -67,7 +67,7 @@ final class M7tawaFAQ_Plugin {
 		$key = plugin_basename( M7TAWAFAQ_FILE );
 		if ( isset( $plugins[ $key ] ) ) {
 			$plugins[ $key ]['Description'] = __(
-				'Add an accessible FAQ accordion and FAQPage schema to posts and other selected content types.',
+				'Create accessible FAQ sections with optional Schema.org FAQPage structured data.',
 				'm7tawa-faq-manager-posts'
 			);
 		}

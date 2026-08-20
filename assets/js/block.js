@@ -7,7 +7,7 @@
 	var useSelect = data.useSelect;
 
 	blocks.registerBlockType('m7tawa-faq-manager-posts/faq', {
-		apiVersion: 2,
+		apiVersion: 3,
 		title: strings.title || __('M7tawa FAQ', 'm7tawa-faq-manager-posts'),
 		description: strings.description || __('Displays the FAQ items saved for this post.', 'm7tawa-faq-manager-posts'),
 		icon: 'editor-help',

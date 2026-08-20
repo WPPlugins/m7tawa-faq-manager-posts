@@ -1,18 +1,18 @@
 === M7tawa FAQ Manager for Posts ===
 Contributors: aymanabdullahdev
-Tags: faq, schema, faqpage, accordion, seo
+Tags: faq, schema, faqpage, accordion, accessibility
 Requires at least: 6.2
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.4
+Stable tag: 2.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Create lightweight, accessible FAQ sections with manual or bulk entry and optional FAQPage schema.
+Create accessible FAQ sections with manual or bulk entry and optional Schema.org FAQPage structured data.
 
 == Description ==
 
-M7tawa FAQ Manager for Posts adds a lightweight FAQ manager to supported WordPress content types.
+M7tawa FAQ Manager for Posts lets you create and display accessible FAQ accordions on WordPress content, with optional Schema.org FAQPage structured data. Google no longer displays FAQ rich results, but the visible FAQ content remains useful to readers.
 
 Features:
 
@@ -60,6 +60,14 @@ M7tawa FAQ Manager for Posts does not send data to external services, does not s
 The plugin uses standard WordPress internationalization functions. English is the source language. Translations are handled through the standard WordPress.org translation system at translate.wordpress.org.
 
 == Changelog ==
+
+= 2.0.5 =
+* Updated the Gutenberg block to Block API v3 for WordPress 7.1 iframe-editor compatibility.
+* Added a lightweight block editor stylesheet registered through the block editor style handle so the placeholder is styled inside the editor iframe.
+* Clarified FAQPage structured data documentation following Google's retirement of FAQ rich results.
+* Preserved the existing FAQPage JSON-LD option, shortcode, block name, stored FAQ data, and plugin settings.
+* Verified compatibility with WordPress 7.1.
+* No new database tables, migrations, tracking, external services, or unrelated features were added.
 
 = 2.0.4 =
 * Unified plugin-created PHP identifiers, hooks, handles, nonces, admin actions, DOM identifiers, and stored data under the distinctive M7tawa FAQ naming system.

@@ -17,6 +17,13 @@ class M7tawaFAQ_Block {
 
 	/** Register dynamic block. */
 	public function register() {
+		wp_register_style(
+			'm7tawafaq-block-editor-style',
+			M7TAWAFAQ_URL . 'assets/css/block-editor.css',
+			array(),
+			M7TAWAFAQ_VERSION
+		);
+
 		wp_register_script(
 			'm7tawafaq-block-editor',
 			M7TAWAFAQ_URL . 'assets/js/block.js',
@@ -43,8 +50,9 @@ class M7tawaFAQ_Block {
 		register_block_type(
 			'm7tawa-faq-manager-posts/faq',
 			array(
-				'api_version'     => 2,
+				'api_version'     => 3,
 				'editor_script'   => 'm7tawafaq-block-editor',
+				'editor_style'    => 'm7tawafaq-block-editor-style',
 				'render_callback' => array( $this, 'render' ),
 				'supports'        => array(
 					'html'     => false,

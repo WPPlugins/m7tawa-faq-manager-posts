@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.5
+
+- Updated the Gutenberg block registration to Block API v3 in both JavaScript and PHP for WordPress 7.1 iframe-editor compatibility.
+- Added an editor-only placeholder stylesheet through the block `editor_style` handle for iframe compatibility.
+- Clarified FAQPage structured data messaging after Google's retirement of FAQ rich results.
+- Kept optional Schema.org FAQPage JSON-LD, the `[m7tawa_faq]` shortcode, the existing block name, and all stored 2.0.4 data unchanged.
+- Verified compatibility with WordPress 7.1.
+- No database migration, tracking, external service, donation link, sponsor link, or unrelated feature was added.
+
 ## 2.0.4
 
 - Unified plugin-created identifiers under the distinctive M7tawa FAQ prefix system.

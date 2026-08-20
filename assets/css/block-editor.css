@@ -1,0 +1,6 @@
+/**
+ * Editor-only styles for the dynamic FAQ block placeholder.
+ * Loaded through the block's editor_style handle so WordPress can place it
+ * inside the block editor iframe when required.
+ */
+.wp-block-m7tawa-faq-manager-posts-faq.m7tawafaq-block-placeholder{margin:0}
