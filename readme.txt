@@ -4,7 +4,7 @@ Tags: faq, schema, faqpage, accordion, accessibility
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.5
+Stable tag: 2.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,6 +60,11 @@ M7tawa FAQ Manager for Posts does not send data to external services, does not s
 The plugin uses standard WordPress internationalization functions. English is the source language. Translations are handled through the standard WordPress.org translation system at translate.wordpress.org.
 
 == Changelog ==
+
+= 2.0.6 =
+* Improved compatibility with dark-mode themes by detecting the actual surrounding page background.
+* User-defined custom colors continue to take priority over automatic theme color handling.
+* No changes to stored FAQ data, settings keys, shortcode, block name, FAQPage structured data, or database structure.
 
 = 2.0.5 =
 * Updated the Gutenberg block to Block API v3 for WordPress 7.1 iframe-editor compatibility.

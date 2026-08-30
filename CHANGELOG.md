@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.6
+
+- Improved compatibility with dark-mode themes by detecting the actual surrounding page background.
+- Kept the existing dark FAQ palette while allowing user-defined custom colors to retain priority.
+- No changes to stored data, settings keys, shortcode, block name, FAQPage JSON-LD, or database structure.
+
 ## 2.0.5
 
 - Updated the Gutenberg block registration to Block API v3 in both JavaScript and PHP for WordPress 7.1 iframe-editor compatibility.
