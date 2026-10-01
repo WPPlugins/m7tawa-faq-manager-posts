@@ -4,20 +4,23 @@ Tags: faq, schema, faqpage, accordion, accessibility
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.6
+Stable tag: 3.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Create accessible FAQ sections with manual or bulk entry and optional Schema.org FAQPage structured data.
+Create accessible FAQ sections with manual, bulk, and optional WordPress AI-assisted entry plus FAQPage structured data.
 
 == Description ==
 
 M7tawa FAQ Manager for Posts lets you create and display accessible FAQ accordions on WordPress content, with optional Schema.org FAQPage structured data. Google no longer displays FAQ rich results, but the visible FAQ content remains useful to readers.
 
+Version 3.0.0 adds optional AI-assisted FAQ drafting through the built-in WordPress AI Client and site-configured Connectors. AI suggestions can be generated from new or existing posts, reviewed in Bulk Entry, then added to the current FAQ list or used to replace it only after explicit user confirmation. The update also introduces a redesigned tabbed settings screen while preserving existing FAQ data, option keys, shortcode, block identity, front-end HTML, and FAQPage structured data behavior.
+
 Features:
 
 * Up to 10 questions and answers per post.
 * Manual entry plus fast bulk entry using alternating question/answer lines.
+* Optional AI-assisted FAQ suggestions through the built-in WordPress AI Client and configured Connectors.
 * Drag-and-drop ordering without jQuery.
 * Classic Editor meta box.
 * Dynamic Gutenberg block using the same saved FAQ data.
@@ -36,6 +39,7 @@ Features:
 2. Activate “M7tawa FAQ Manager for Posts”.
 3. Open Settings > M7tawa FAQ to choose the display position, style, schema option, and content types.
 4. Edit a post and add questions manually or use Bulk Entry in the “Frequently Asked Questions” meta box.
+5. Optional: enable AI FAQ Generation under Settings > M7tawa FAQ > AI FAQ after configuring an AI provider under Settings > Connectors.
 
 == Frequently Asked Questions ==
 
@@ -53,16 +57,42 @@ No. All interactions use lightweight vanilla JavaScript.
 
 == Privacy ==
 
-M7tawa FAQ Manager for Posts does not send data to external services, does not set tracking cookies, and does not create custom database tables. FAQ content and plugin settings stay in the WordPress site database.
+M7tawa FAQ Manager for Posts does not set tracking cookies and does not create custom database tables. FAQ content and plugin settings stay in the WordPress site database.
+
+When the optional AI FAQ Generation feature is enabled and a user explicitly clicks Generate with AI or Test AI Setup, relevant article content and existing FAQ text may be sent through the built-in WordPress AI Client to the AI provider configured by the site administrator under Settings > Connectors. The plugin does not store provider API keys and does not keep a separate AI request or response history.
+
+== External services ==
+
+The optional AI FAQ Generation feature uses the WordPress AI Client and WordPress Connectors infrastructure. WordPress routes the request to an AI provider selected and configured by the site administrator. The plugin does not connect to a hard-coded AI provider of its own. Data is sent only when an authorized user explicitly requests AI generation or runs the connection test. The configured provider's own terms and privacy policy apply to those requests.
 
 == Translations ==
 
 The plugin uses standard WordPress internationalization functions. English is the source language. Translations are handled through the standard WordPress.org translation system at translate.wordpress.org.
 
+== Upgrade Notice ==
+
+= 3.0.0 =
+Adds optional WordPress AI-assisted FAQ drafting, support for existing posts, Add/Replace review workflows, and a redesigned settings interface while preserving existing FAQ data and front-end behavior.
+
 == Changelog ==
 
+= 3.0.0 =
+* Added optional AI-assisted FAQ generation using the built-in WordPress AI Client and site-configured Connectors.
+* AI generation is available directly from the FAQ editor in both Manual Entry and Bulk Entry workflows; generated text is always sent to Bulk Entry for review before creating FAQ items.
+* Added two explicit creation modes: Add to existing FAQs (default) and Replace existing FAQs. Replacement requires user confirmation and does not occur during AI generation.
+* Older posts with existing FAQs are supported. Add mode uses current FAQ items as context to avoid repeated questions, while Replace mode can generate a complete replacement set.
+* Added requested-versus-generated question counts so partial AI results are clearly reported instead of being presented as a complete result.
+* Newly created AI-assisted items receive a temporary editor-only badge/highlight so users can identify what was just added; no extra post meta is stored for this marker.
+* Added an on-demand AI connection test and direct access to WordPress Connectors without storing API keys in the plugin.
+* Added text-generation capability checks, lightweight model preferences, bounded prompts/output tokens, a scoped 90-second AI request timeout, one controlled retry for temporary 429/502/503/504 provider failures, and clean provider-error messages.
+* Rebuilt the settings screen with a modern card-and-tab interface while preserving existing settings keys, post meta, shortcode, block name, front-end FAQ HTML, and FAQPage JSON-LD behavior.
+* Added direct Documentation, Support Forum, More from M7tawa, and Rate this plugin links using clean URLs without tracking parameters.
+* Preserved the developer credit, website, and current version in the settings footer.
+* No custom database tables, cron jobs, automatic AI requests, tracking, or background polling were added.
+
 = 2.0.6 =
-* Improved compatibility with dark-mode themes by detecting the actual surrounding page background.
+* Improved compatibility with dark-mode themes that use common HTML/body dark-mode classes or data attributes.
+* FAQ cards, questions, answers, borders, icons, and section titles now switch to the existing dark palette in more theme implementations.
 * User-defined custom colors continue to take priority over automatic theme color handling.
 * No changes to stored FAQ data, settings keys, shortcode, block name, FAQPage structured data, or database structure.
 

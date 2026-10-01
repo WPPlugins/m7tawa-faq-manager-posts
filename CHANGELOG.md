@@ -1,10 +1,27 @@
 # Changelog
 
+## 3.0.0
+
+- Added optional FAQ suggestion generation through the built-in WordPress AI Client and site-configured Connectors.
+- Made the AI generator visible from the FAQ editor regardless of whether Manual Entry or Bulk Entry is currently selected; successful generations open Bulk Entry for review.
+- Added explicit Add to existing FAQs and Replace existing FAQs workflows. Add remains the default; Replace requires confirmation and never removes current items during generation.
+- Added full older-post support: Add mode uses current FAQs to avoid repeated questions, while Replace mode can request a complete replacement FAQ set up to the existing 10-item limit.
+- Added requested-versus-generated count reporting when a provider returns fewer usable FAQ pairs than requested.
+- Added a temporary editor-only “AI generated” badge/highlight for newly created AI-assisted items without changing saved FAQ data or post meta.
+- Added a manual AI setup test and WordPress Connectors status area without storing provider credentials.
+- Added text-generation capability checks, lightweight model preferences, bounded input/output sizes, a scoped 90-second AI request timeout, one controlled retry for temporary 429/502/503/504 failures, and clean provider-error messages.
+- Rebuilt the settings screen as a responsive tabbed card dashboard while preserving all existing option keys and stored values.
+- Preserved post meta keys, front-end HTML, shortcode `[m7tawa_faq]`, Gutenberg block identity, FAQPage JSON-LD, import/export/reset behavior, and legacy migration logic.
+- Added clean links for Documentation, Support Forum, More from M7tawa, and Rate this plugin.
+- Preserved the developer name, website, and version in the settings footer.
+- No custom database tables, cron jobs, tracking, background polling, or automatic AI requests were added.
+
 ## 2.0.6
 
-- Improved compatibility with dark-mode themes by detecting the actual surrounding page background.
+- Improved dark-mode theme compatibility by recognizing additional common dark-mode classes and data attributes on the document root/body.
 - Kept the existing dark FAQ palette while allowing user-defined custom colors to retain priority.
 - No changes to stored data, settings keys, shortcode, block name, FAQPage JSON-LD, or database structure.
+- Improved dark-mode detection using the actual surrounding page background while preserving user-defined custom colors.
 
 ## 2.0.5
 

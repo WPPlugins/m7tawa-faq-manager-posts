@@ -54,10 +54,26 @@ class M7tawaFAQ_Meta_Box {
 			'bulkCreatedText'    => $bulk_created_text,
 			'bulkPartialText'    => $bulk_partial_text,
 			'previewUnavailable' => __( 'Save the post first to enable preview.', 'm7tawa-faq-manager-posts' ),
+			'aiEnabled'          => ! empty( $settings['ai_enabled'] ),
+			'aiDefaultCount'     => absint( $settings['ai_default_count'] ),
+			'aiProtectBulk'      => ! empty( $settings['ai_protect_bulk'] ),
+			'aiNonce'            => wp_create_nonce( 'm7tawafaq_ai_generate' ),
+			'ajaxUrl'            => admin_url( 'admin-ajax.php' ),
+			'aiGenerating'       => __( 'Generating FAQ suggestions…', 'm7tawa-faq-manager-posts' ),
+			'aiGenerated'        => __( 'AI suggestions were added to Bulk Entry. Review them before creating FAQ items.', 'm7tawa-faq-manager-posts' ),
+			'aiError'            => __( 'Could not generate FAQ suggestions.', 'm7tawa-faq-manager-posts' ),
+			'aiNoSlots'          => __( 'This post already has the maximum number of FAQ items.', 'm7tawa-faq-manager-posts' ),
+			/* translators: 1: Number of questions generated, 2: Number of questions requested. */
+			'aiGeneratedCount'   => __( 'Generated %1$d of %2$d requested questions. Review the result before creating FAQ items.', 'm7tawa-faq-manager-posts' ),
+			/* translators: %d: Number of questions generated. */
+			'aiGeneratedExact'   => __( 'Generated %d questions. Review them in Bulk Entry before creating FAQ items.', 'm7tawa-faq-manager-posts' ),
+			'replaceConfirm'     => __( 'This will replace the current FAQ items with the reviewed items in Bulk Entry. Continue?', 'm7tawa-faq-manager-posts' ),
+			'aiBadge'            => __( 'AI generated', 'm7tawa-faq-manager-posts' ),
 		) );
 	}
 
 	public function render( $post ) {
+		$settings = M7tawaFAQ_Settings::get();
 		$items = self::get_items( $post->ID ); $options = self::get_post_options( $post->ID ); $preview_url = get_preview_post_link( $post );
 		/* translators: %d: Maximum number of FAQ questions allowed per post. */
 		$bulk_limit_description = sprintf( __( 'Up to %d questions per post.', 'm7tawa-faq-manager-posts' ), self::MAX_ITEMS );
@@ -74,6 +90,16 @@ class M7tawaFAQ_Meta_Box {
 			</div></div>
 			<div class="m7tawafaq-editor-toolbar"><div><p class="description"><?php esc_html_e( 'Add, copy, remove, and reorder questions. Empty rows are ignored.', 'm7tawa-faq-manager-posts' ); ?></p><p class="m7tawafaq-question-counter" aria-live="polite"></p></div><div class="m7tawafaq-toolbar-actions"><button type="button" class="button m7tawafaq-expand-all"><?php esc_html_e( 'Expand all', 'm7tawa-faq-manager-posts' ); ?></button><button type="button" class="button m7tawafaq-collapse-all"><?php esc_html_e( 'Collapse all', 'm7tawa-faq-manager-posts' ); ?></button><?php if ( $preview_url ) : ?><a class="button" href="<?php echo esc_url( $preview_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Preview post', 'm7tawa-faq-manager-posts' ); ?></a><?php else : ?><button type="button" class="button" disabled title="<?php esc_attr_e( 'Save the post first to enable preview.', 'm7tawa-faq-manager-posts' ); ?>"><?php esc_html_e( 'Preview post', 'm7tawa-faq-manager-posts' ); ?></button><?php endif; ?></div></div>
 			<div class="m7tawafaq-entry-modes" role="tablist" aria-label="<?php esc_attr_e( 'FAQ entry method', 'm7tawa-faq-manager-posts' ); ?>"><button type="button" class="button button-primary m7tawafaq-mode-button is-active" data-m7tawafaq-mode="manual" role="tab" aria-selected="true" aria-controls="m7tawafaq-manual-entry"><?php esc_html_e( 'Manual entry', 'm7tawa-faq-manager-posts' ); ?></button><button type="button" class="button m7tawafaq-mode-button" data-m7tawafaq-mode="bulk" role="tab" aria-selected="false" aria-controls="m7tawafaq-bulk-entry"><?php esc_html_e( 'Bulk entry', 'm7tawa-faq-manager-posts' ); ?></button></div>
+			<?php if ( ! empty( $settings['ai_enabled'] ) ) : ?>
+				<div class="m7tawafaq-ai-generator">
+					<div><strong><?php esc_html_e( 'Generate with WordPress AI', 'm7tawa-faq-manager-posts' ); ?></strong><p class="description"><?php esc_html_e( 'Creates draft FAQ text from the current article. Existing FAQ items are considered when adding new questions. Nothing is saved automatically.', 'm7tawa-faq-manager-posts' ); ?></p></div>
+					<div class="m7tawafaq-ai-controls"><label><span><?php esc_html_e( 'Questions', 'm7tawa-faq-manager-posts' ); ?></span><select class="m7tawafaq-ai-count"><?php for ( $i = 1; $i <= self::MAX_ITEMS; $i++ ) : ?><option value="<?php echo esc_attr( (string) $i ); ?>" <?php selected( absint( $settings['ai_default_count'] ), $i ); ?>><?php echo esc_html( (string) $i ); ?></option><?php endfor; ?></select></label><button type="button" class="button button-secondary m7tawafaq-generate-ai"><?php esc_html_e( 'Generate with AI', 'm7tawa-faq-manager-posts' ); ?></button><span class="spinner m7tawafaq-ai-spinner"></span></div>
+					<p class="m7tawafaq-ai-result" role="status" aria-live="polite"></p>
+				</div>
+			<?php else : ?>
+				<div class="m7tawafaq-ai-disabled-note"><span class="dashicons dashicons-superhero-alt" aria-hidden="true"></span><span><?php esc_html_e( 'AI FAQ generation is available from the plugin settings when WordPress AI is configured.', 'm7tawa-faq-manager-posts' ); ?> <a href="<?php echo esc_url( admin_url( 'options-general.php?page=m7tawa-faq-manager-posts#ai' ) ); ?>"><?php esc_html_e( 'Open settings', 'm7tawa-faq-manager-posts' ); ?></a></span></div>
+			<?php endif; ?>
+			<fieldset class="m7tawafaq-create-mode"><legend><?php esc_html_e( 'When creating the reviewed Bulk Entry items', 'm7tawa-faq-manager-posts' ); ?></legend><label><input type="radio" name="m7tawafaq_bulk_create_mode_ui" value="add" checked> <span><?php esc_html_e( 'Add to existing FAQs', 'm7tawa-faq-manager-posts' ); ?></span></label><label><input type="radio" name="m7tawafaq_bulk_create_mode_ui" value="replace"> <span><?php esc_html_e( 'Replace existing FAQs', 'm7tawa-faq-manager-posts' ); ?></span></label><p class="description"><?php esc_html_e( 'This choice also guides AI generation. Replace can generate a complete new set and only replaces the current editor list after confirmation.', 'm7tawa-faq-manager-posts' ); ?></p></fieldset>
 			<p class="m7tawafaq-unsaved-message notice notice-info inline" role="status" hidden><?php esc_html_e( 'You have unsaved FAQ changes. Update the post to save them.', 'm7tawa-faq-manager-posts' ); ?></p><p class="m7tawafaq-bulk-result notice notice-success inline" role="status" aria-live="polite" hidden></p>
 			<div id="m7tawafaq-manual-entry" class="m7tawafaq-entry-panel" role="tabpanel">
 				<div class="m7tawafaq-items" id="m7tawafaq-items"><?php foreach ( $items as $index => $item ) { $this->render_item( $index, $item ); } ?></div>
@@ -81,7 +107,7 @@ class M7tawaFAQ_Meta_Box {
 			</div>
 			<div id="m7tawafaq-bulk-entry" class="m7tawafaq-entry-panel m7tawafaq-bulk-panel" role="tabpanel" hidden>
 				<h3><?php esc_html_e( 'Bulk FAQ entry', 'm7tawa-faq-manager-posts' ); ?></h3>
-				<p class="description"><?php esc_html_e( 'Paste one question on a line and its answer on the next line, then repeat. Blank lines are ignored. New items are added to the existing FAQ list.', 'm7tawa-faq-manager-posts' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Paste one question on a line and its answer on the next line, then repeat. Blank lines are ignored.', 'm7tawa-faq-manager-posts' ); ?></p>
 				<textarea class="widefat m7tawafaq-bulk-input" rows="12" placeholder="<?php esc_attr_e( 'Question 1
 Answer 1
 

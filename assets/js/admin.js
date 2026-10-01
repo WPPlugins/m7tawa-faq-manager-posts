@@ -18,6 +18,12 @@
 		var bulkInput = box.querySelector('.m7tawafaq-bulk-input');
 		var bulkCreate = box.querySelector('.m7tawafaq-create-bulk');
 		var bulkResult = box.querySelector('.m7tawafaq-bulk-result');
+		var aiGenerate = box.querySelector('.m7tawafaq-generate-ai');
+		var aiCount = box.querySelector('.m7tawafaq-ai-count');
+		var aiResult = box.querySelector('.m7tawafaq-ai-result');
+		var aiSpinner = box.querySelector('.m7tawafaq-ai-spinner');
+		var createModeInputs = box.querySelectorAll('input[name="m7tawafaq_bulk_create_mode_ui"]');
+		var bulkGeneratedByAI = false;
 		var maxItems = window.m7tawafaqAdmin ? parseInt(m7tawafaqAdmin.maxItems, 10) || 10 : 10;
 		var dragged = null;
 		var dirty = false;
@@ -42,7 +48,7 @@
 				if (up) up.disabled = index === 0;
 				if (down) down.disabled = index === countItems() - 1;
 			});
-			updateCounter(); checkIncomplete(); checkDuplicates();
+			updateCounter(); checkIncomplete(); checkDuplicates(); updateAIAvailability();
 		}
 		function setCollapsed(item, collapsed) {
 			var body = item.querySelector('.m7tawafaq-item-body'); var toggle = item.querySelector('.m7tawafaq-toggle-item');
@@ -90,6 +96,21 @@
 			bulkResult.classList.remove('notice-success', 'notice-warning', 'notice-error');
 			bulkResult.classList.add('notice-' + (type || 'success'));
 		}
+		function getCreateMode() {
+			var checked = box.querySelector('input[name="m7tawafaq_bulk_create_mode_ui"]:checked');
+			return checked && checked.value === 'replace' ? 'replace' : 'add';
+		}
+		function markAIGenerated(item) {
+			if (!item || item.querySelector('.m7tawafaq-ai-item-badge')) return;
+			var head = item.querySelector('.m7tawafaq-item-head');
+			var title = item.querySelector('.m7tawafaq-item-title');
+			if (!head || !title) return;
+			var badge = document.createElement('span');
+			badge.className = 'm7tawafaq-ai-item-badge';
+			badge.textContent = (window.m7tawafaqAdmin && m7tawafaqAdmin.aiBadge) || 'AI generated';
+			title.insertAdjacentElement('afterend', badge);
+			item.classList.add('is-ai-generated');
+		}
 		function createBulkItems() {
 			if (!bulkInput) return;
 			var lines = bulkInput.value.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(function (line) { return line !== ''; });
@@ -97,7 +118,12 @@
 			if (lines.length % 2 !== 0) { showBulkResult((window.m7tawafaqAdmin && m7tawafaqAdmin.bulkOddText) || 'There is a question without an answer at the end. Add its answer, then try again.', 'warning'); return; }
 			var pairs = [];
 			for (var i = 0; i < lines.length; i += 2) pairs.push({ question: lines[i], answer: lines[i + 1] });
-			var available = Math.max(0, maxItems - countItems());
+			var createMode = getCreateMode();
+			if (createMode === 'replace' && countItems() > 0) {
+				if (!window.confirm((window.m7tawafaqAdmin && m7tawafaqAdmin.replaceConfirm) || 'This will replace the current FAQ items with the reviewed items in Bulk Entry. Continue?')) return;
+				while (list.firstChild) list.removeChild(list.firstChild);
+			}
+			var available = createMode === 'replace' ? maxItems : Math.max(0, maxItems - countItems());
 			if (available === 0) { showLimit(); return; }
 			var toCreate = pairs.slice(0, available);
 			toCreate.forEach(function (pair) {
@@ -105,9 +131,11 @@
 				if (!item) return;
 				item.querySelector('input').value = pair.question;
 				item.querySelector('textarea').value = pair.answer;
+				if (bulkGeneratedByAI) markAIGenerated(item);
 			});
 			refreshTitles(); checkIncomplete(); checkDuplicates(); markDirty();
 			bulkInput.value = '';
+			bulkGeneratedByAI = false;
 			var created = toCreate.length;
 			var skipped = pairs.length - created;
 			if (skipped > 0) {
@@ -154,12 +182,105 @@
 			item.addEventListener('dragend', function () { item.classList.remove('is-dragging'); dragged = null; refreshTitles(); markDirty(); });
 			item.addEventListener('dragover', function (event) { event.preventDefault(); if (!dragged || dragged === item) return; var rect = item.getBoundingClientRect(); list.insertBefore(dragged, event.clientY > rect.top + rect.height / 2 ? item.nextSibling : item); });
 		}
+
+		function getEditedPostData() {
+			var title = '';
+			var content = '';
+			if (window.wp && wp.data && wp.data.select && wp.data.select('core/editor')) {
+				var editor = wp.data.select('core/editor');
+				if (editor && editor.getEditedPostAttribute) {
+					title = editor.getEditedPostAttribute('title') || '';
+					content = editor.getEditedPostContent ? editor.getEditedPostContent() : (editor.getEditedPostAttribute('content') || '');
+				}
+			}
+			if (!title) {
+				var titleField = document.getElementById('title');
+				if (titleField) title = titleField.value || '';
+			}
+			if (!content) {
+				if (window.tinymce && tinymce.get && tinymce.get('content') && !tinymce.get('content').isHidden()) content = tinymce.get('content').getContent();
+				else { var contentField = document.getElementById('content'); if (contentField) content = contentField.value || ''; }
+			}
+			return { title: title, content: content };
+		}
+		function getCurrentFaqs() {
+			var items = [];
+			Array.prototype.forEach.call(list.querySelectorAll('.m7tawafaq-item'), function (item) {
+				var q = item.querySelector('input').value.trim();
+				var a = item.querySelector('textarea').value.trim();
+				if (q !== '') items.push({ question: q, answer: a });
+			});
+			return items;
+		}
+		function updateAIAvailability() {
+			if (!aiGenerate || !aiCount) return;
+			var available = getCreateMode() === 'replace' ? maxItems : Math.max(0, maxItems - countItems());
+			aiGenerate.disabled = available < 1;
+			Array.prototype.forEach.call(aiCount.options, function (option) { option.disabled = parseInt(option.value, 10) > available; });
+			if (available > 0 && parseInt(aiCount.value, 10) > available) aiCount.value = String(available);
+		}
+		function showAIResult(message, type) {
+			if (!aiResult) return;
+			aiResult.textContent = message || '';
+			aiResult.className = 'm7tawafaq-ai-result' + (type ? ' is-' + type : '');
+		}
+		function generateWithAI() {
+			if (!aiGenerate || !bulkInput || !window.m7tawafaqAdmin) return;
+			var createMode = getCreateMode();
+			var available = createMode === 'replace' ? maxItems : Math.max(0, maxItems - countItems());
+			if (available < 1) { showAIResult(m7tawafaqAdmin.aiNoSlots || 'No available FAQ slots.', 'warning'); return; }
+			var postData = getEditedPostData();
+			var postIdField = document.getElementById('post_ID');
+			var postId = postIdField ? postIdField.value : '0';
+			var count = aiCount ? Math.min(parseInt(aiCount.value, 10) || 1, available) : Math.min(5, available);
+			var data = new FormData();
+			data.append('action', 'm7tawafaq_generate_ai_faq');
+			data.append('nonce', m7tawafaqAdmin.aiNonce || '');
+			data.append('post_id', postId);
+			data.append('count', String(count));
+			data.append('create_mode', createMode);
+			data.append('title', postData.title || '');
+			data.append('content', postData.content || '');
+			data.append('existing', JSON.stringify(getCurrentFaqs()));
+			aiGenerate.disabled = true;
+			if (aiSpinner) aiSpinner.classList.add('is-active');
+			showAIResult(m7tawafaqAdmin.aiGenerating || 'Generating…', 'info');
+			fetch(m7tawafaqAdmin.ajaxUrl || window.ajaxurl, { method: 'POST', credentials: 'same-origin', body: data })
+				.then(function (response) { return response.json(); })
+				.then(function (payload) {
+					if (!payload || !payload.success || !payload.data) throw new Error(payload && payload.data && payload.data.message ? payload.data.message : (m7tawafaqAdmin.aiError || 'Could not generate FAQ suggestions.'));
+					var generated = payload.data.text || '';
+					if (!generated) throw new Error(m7tawafaqAdmin.aiError || 'Could not generate FAQ suggestions.');
+					var hadExistingBulk = bulkInput.value.trim() !== '';
+					if (m7tawafaqAdmin.aiProtectBulk && hadExistingBulk) bulkInput.value = bulkInput.value.replace(/\s+$/, '') + '\n\n' + generated;
+					else bulkInput.value = generated;
+					bulkGeneratedByAI = !hadExistingBulk || !m7tawafaqAdmin.aiProtectBulk;
+					bulkInput.dispatchEvent(new Event('input', { bubbles: true }));
+					setEntryMode('bulk');
+					var generatedCount = parseInt(payload.data.count, 10) || 0;
+					var requestedCount = parseInt(payload.data.requested_count, 10) || count;
+					if (generatedCount < requestedCount) {
+						var partialText = m7tawafaqAdmin.aiGeneratedCount || 'Generated %1$d of %2$d requested questions. Review the result before creating FAQ items.';
+						showAIResult(partialText.replace('%1$d', generatedCount).replace('%2$d', requestedCount), 'warning');
+					} else {
+						var exactText = m7tawafaqAdmin.aiGeneratedExact || 'Generated %d questions. Review them in Bulk Entry before creating FAQ items.';
+						showAIResult(exactText.replace('%d', generatedCount), 'success');
+					}
+					bulkInput.focus();
+				})
+				.catch(function (error) { showAIResult(error.message || m7tawafaqAdmin.aiError || 'Could not generate FAQ suggestions.', 'error'); })
+				.finally(function () { if (aiSpinner) aiSpinner.classList.remove('is-active'); updateAIAvailability(); });
+		}
+
 		Array.prototype.forEach.call(list.querySelectorAll('.m7tawafaq-item'), bindItem);
 		Array.prototype.forEach.call(modeButtons, function (button) { button.addEventListener('click', function () { setEntryMode(button.getAttribute('data-m7tawafaq-mode') || 'manual'); }); });
 		if (bulkCreate) bulkCreate.addEventListener('click', createBulkItems);
-		addButton.addEventListener('click', function () { var item = createItem(null, false); if (item) item.querySelector('input').focus(); });
-		box.querySelector('.m7tawafaq-expand-all').addEventListener('click', function () { Array.prototype.forEach.call(list.querySelectorAll('.m7tawafaq-item'), function (item) { setCollapsed(item, false); }); });
-		box.querySelector('.m7tawafaq-collapse-all').addEventListener('click', function () { Array.prototype.forEach.call(list.querySelectorAll('.m7tawafaq-item'), function (item) { setCollapsed(item, true); }); });
+		if (aiGenerate) aiGenerate.addEventListener('click', generateWithAI);
+		Array.prototype.forEach.call(createModeInputs, function (input) { input.addEventListener('change', updateAIAvailability); });
+		if (bulkInput) bulkInput.addEventListener('input', function (event) { if (event.isTrusted) bulkGeneratedByAI = false; });
+		if (addButton) addButton.addEventListener('click', function () { var item = createItem(null, false); if (item) item.querySelector('input').focus(); });
+		var expandAll = box.querySelector('.m7tawafaq-expand-all'); if (expandAll) expandAll.addEventListener('click', function () { Array.prototype.forEach.call(list.querySelectorAll('.m7tawafaq-item'), function (item) { setCollapsed(item, false); }); });
+		var collapseAll = box.querySelector('.m7tawafaq-collapse-all'); if (collapseAll) collapseAll.addEventListener('click', function () { Array.prototype.forEach.call(list.querySelectorAll('.m7tawafaq-item'), function (item) { setCollapsed(item, true); }); });
 		Array.prototype.forEach.call(box.querySelectorAll('.m7tawafaq-post-overrides input, .m7tawafaq-post-overrides select'), function (control) { control.addEventListener('change', markDirty); control.addEventListener('input', markDirty); });
 		var postForm = document.getElementById('post'); if (postForm) postForm.addEventListener('submit', function () { submitting = true; dirty = false; });
 		if (window.wp && wp.data && wp.data.subscribe && wp.data.select('core/editor')) {
@@ -183,18 +304,17 @@
 		var root = document.querySelector('[data-preview-root]'); if (!root) return;
 		var title = document.querySelector('[data-preview-title]'); var style = document.querySelector('[data-preview-style]'); var state = document.querySelector('[data-preview-state]'); var icon = document.querySelector('[data-preview-icon]'); var animation = document.querySelector('[data-preview-animation]'); var numbering = document.querySelector('[data-preview-numbering]'); var custom = document.querySelector('[data-preview-custom-colors]'); var button = root.querySelector('[data-preview-question]'); var answer = root.querySelector('[data-preview-answer]');
 		function update() {
+			if (!title || !style || !state || !icon || !animation || !numbering || !custom || !button || !answer) return;
 			root.className = 'm7tawafaq-preview m7tawafaq-style-' + style.value + ' m7tawafaq-icon-' + icon.value + ' m7tawafaq-animation-' + animation.value + (numbering.checked ? ' m7tawafaq-numbered' : '');
 			root.querySelector('[data-preview-heading]').textContent = title.value || '';
 			var open = state.value === 'first_open'; button.setAttribute('aria-expanded', open ? 'true' : 'false'); answer.hidden = !open;
 			root.style.removeProperty('--preview-question'); root.style.removeProperty('--preview-bg'); root.style.removeProperty('--preview-border'); root.style.removeProperty('--preview-icon');
 			var sizes = {small:'.92rem', medium:'1.05rem', large:'1.18rem'}; var titleSizes = {small:'1.25rem', medium:'1.55rem', large:'1.9rem'}; var gaps = {tight:'.4rem', normal:'.75rem', wide:'1.15rem'}; var borders = {none:'0', thin:'1px', medium:'2px', thick:'3px'};
 			var titleSize = document.querySelector('[data-preview-size="title"]'); var questionSize = document.querySelector('[data-preview-size="question"]'); var answerSize = document.querySelector('[data-preview-size="answer"]'); var spacing = document.querySelector('[data-preview-spacing]'); var borderWidth = document.querySelector('[data-preview-border-width]');
-			root.style.setProperty('--preview-title-size', titleSizes[titleSize.value] || '20px'); root.style.setProperty('--preview-question-size', sizes[questionSize.value] || 'inherit'); root.style.setProperty('--preview-answer-size', sizes[answerSize.value] || 'inherit'); root.style.setProperty('--preview-gap', gaps[spacing.value] || '.75rem'); root.style.setProperty('--preview-border-width', borders[borderWidth.value] || '1px');
+			if (titleSize) root.style.setProperty('--preview-title-size', titleSizes[titleSize.value] || '20px'); if (questionSize) root.style.setProperty('--preview-question-size', sizes[questionSize.value] || 'inherit'); if (answerSize) root.style.setProperty('--preview-answer-size', sizes[answerSize.value] || 'inherit'); if (spacing) root.style.setProperty('--preview-gap', gaps[spacing.value] || '.75rem'); if (borderWidth) root.style.setProperty('--preview-border-width', borders[borderWidth.value] || '1px');
 			if (custom.checked) {
-				root.style.setProperty('--preview-question', document.querySelector('[data-preview-color="question"]').value);
-				root.style.setProperty('--preview-bg', document.querySelector('[data-preview-color="background"]').value);
-				root.style.setProperty('--preview-border', document.querySelector('[data-preview-color="border"]').value);
-				root.style.setProperty('--preview-icon', document.querySelector('[data-preview-color="icon"]').value);
+				var qColor = document.querySelector('[data-preview-color="question"]'); var bgColor = document.querySelector('[data-preview-color="background"]'); var borderColor = document.querySelector('[data-preview-color="border"]'); var iconColor = document.querySelector('[data-preview-color="icon"]');
+				if (qColor) root.style.setProperty('--preview-question', qColor.value); if (bgColor) root.style.setProperty('--preview-bg', bgColor.value); if (borderColor) root.style.setProperty('--preview-border', borderColor.value); if (iconColor) root.style.setProperty('--preview-icon', iconColor.value);
 			}
 		}
 		Array.prototype.forEach.call(document.querySelectorAll('[data-preview-title],[data-preview-style],[data-preview-state],[data-preview-icon],[data-preview-animation],[data-preview-numbering],[data-preview-custom-colors],[data-preview-color],[data-preview-size],[data-preview-spacing],[data-preview-border-width]'), function (control) { control.addEventListener('input', update); control.addEventListener('change', update); });
@@ -202,6 +322,44 @@
 		update();
 	}
 
-	function init() { initMetaBox(); initShortcodeCopy(); initPreview(); }
+	function initSettingsTabs() {
+		var tabs = document.querySelectorAll('[data-m7tawafaq-tab]');
+		var panels = document.querySelectorAll('[data-m7tawafaq-panel]');
+		if (!tabs.length || !panels.length) return;
+		function activate(id) {
+			Array.prototype.forEach.call(tabs, function (tab) { var active = tab.getAttribute('data-m7tawafaq-tab') === id; tab.classList.toggle('is-active', active); tab.setAttribute('aria-selected', active ? 'true' : 'false'); });
+			Array.prototype.forEach.call(panels, function (panel) { var active = panel.getAttribute('data-m7tawafaq-panel') === id; panel.hidden = !active; panel.classList.toggle('is-active', active); });
+			try { if (window.m7tawafaqSettings) window.sessionStorage.setItem(m7tawafaqSettings.activeTabKey || 'm7tawafaqSettingsTab', id); } catch (e) {}
+		}
+		Array.prototype.forEach.call(tabs, function (tab) { tab.addEventListener('click', function () { activate(tab.getAttribute('data-m7tawafaq-tab')); }); });
+		var saved = '';
+		var hash = window.location.hash ? window.location.hash.replace('#', '') : '';
+		try { if (window.m7tawafaqSettings) saved = window.sessionStorage.getItem(m7tawafaqSettings.activeTabKey || 'm7tawafaqSettingsTab') || ''; } catch (e) {}
+		if (hash && document.querySelector('[data-m7tawafaq-tab="' + hash + '"]')) activate(hash);
+		else if (saved && document.querySelector('[data-m7tawafaq-tab="' + saved + '"]')) activate(saved);
+	}
+
+	function initAITest() {
+		var button = document.querySelector('.m7tawafaq-test-ai');
+		if (!button || !window.m7tawafaqSettings) return;
+		var spinner = document.querySelector('.m7tawafaq-ai-test-spinner');
+		var result = document.querySelector('.m7tawafaq-ai-test-result');
+		button.addEventListener('click', function () {
+			var data = new FormData();
+			data.append('action', 'm7tawafaq_test_ai');
+			data.append('nonce', m7tawafaqSettings.aiNonce || '');
+			button.disabled = true; if (spinner) spinner.classList.add('is-active'); if (result) { result.className = 'm7tawafaq-ai-test-result'; result.textContent = m7tawafaqSettings.testing || 'Testing connection…'; }
+			fetch(m7tawafaqSettings.ajaxUrl || window.ajaxurl, { method: 'POST', credentials: 'same-origin', body: data })
+				.then(function (response) { return response.json(); })
+				.then(function (payload) {
+					if (!payload || !payload.success) throw new Error(payload && payload.data && payload.data.message ? payload.data.message : (m7tawafaqSettings.testFailed || 'AI connection test failed.'));
+					if (result) { result.classList.add('is-success'); result.textContent = payload.data.message || 'AI connection is working.'; }
+				})
+				.catch(function (error) { if (result) { result.classList.add('is-error'); result.textContent = error.message || m7tawafaqSettings.testFailed || 'AI connection test failed.'; } })
+				.finally(function () { button.disabled = false; if (spinner) spinner.classList.remove('is-active'); });
+		});
+	}
+
+	function init() { initMetaBox(); initShortcodeCopy(); initPreview(); initSettingsTabs(); initAITest(); }
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 }());

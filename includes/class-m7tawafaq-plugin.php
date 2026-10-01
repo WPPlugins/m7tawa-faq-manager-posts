@@ -13,6 +13,7 @@ require_once M7TAWAFAQ_DIR . 'includes/class-m7tawafaq-settings.php';
 require_once M7TAWAFAQ_DIR . 'includes/class-m7tawafaq-meta-box.php';
 require_once M7TAWAFAQ_DIR . 'includes/class-m7tawafaq-renderer.php';
 require_once M7TAWAFAQ_DIR . 'includes/class-m7tawafaq-block.php';
+require_once M7TAWAFAQ_DIR . 'includes/class-m7tawafaq-ai.php';
 
 final class M7tawaFAQ_Plugin {
 	/** @var M7tawaFAQ_Plugin|null */
@@ -29,6 +30,9 @@ final class M7tawaFAQ_Plugin {
 
 	/** @var M7tawaFAQ_Block */
 	public $block;
+
+	/** @var M7tawaFAQ_AI */
+	public $ai;
 
 	/**
 	 * Get singleton instance.
@@ -53,6 +57,7 @@ final class M7tawaFAQ_Plugin {
 		$this->meta_box = new M7tawaFAQ_Meta_Box();
 		$this->renderer = new M7tawaFAQ_Renderer();
 		$this->block    = new M7tawaFAQ_Block();
+		$this->ai       = new M7tawaFAQ_AI();
 	}
 
 	/** Add a direct settings link on the Plugins screen. */
