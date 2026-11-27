@@ -72,6 +72,9 @@ class M7tawaFAQ_Settings {
 			'ai_use_existing'          => 1,
 			'ai_avoid_duplicates'      => 1,
 			'ai_protect_bulk'          => 1,
+			'enable_question_anchors' => 1,
+			'show_question_links'     => 1,
+			'highlight_anchor_target' => 1,
 		);
 	}
 
@@ -150,6 +153,9 @@ class M7tawaFAQ_Settings {
 		$output['ai_use_existing']     = array_key_exists( 'ai_use_existing', $input ) ? ( empty( $input['ai_use_existing'] ) ? 0 : 1 ) : $defaults['ai_use_existing'];
 		$output['ai_avoid_duplicates'] = array_key_exists( 'ai_avoid_duplicates', $input ) ? ( empty( $input['ai_avoid_duplicates'] ) ? 0 : 1 ) : $defaults['ai_avoid_duplicates'];
 		$output['ai_protect_bulk']     = array_key_exists( 'ai_protect_bulk', $input ) ? ( empty( $input['ai_protect_bulk'] ) ? 0 : 1 ) : $defaults['ai_protect_bulk'];
+		$output['enable_question_anchors'] = array_key_exists( 'enable_question_anchors', $input ) ? ( empty( $input['enable_question_anchors'] ) ? 0 : 1 ) : $defaults['enable_question_anchors'];
+		$output['show_question_links']     = array_key_exists( 'show_question_links', $input ) ? ( empty( $input['show_question_links'] ) ? 0 : 1 ) : $defaults['show_question_links'];
+		$output['highlight_anchor_target'] = array_key_exists( 'highlight_anchor_target', $input ) ? ( empty( $input['highlight_anchor_target'] ) ? 0 : 1 ) : $defaults['highlight_anchor_target'];
 
 		return $output;
 	}
@@ -235,6 +241,7 @@ class M7tawaFAQ_Settings {
 					'general' => __( 'General', 'm7tawa-faq-manager-posts' ),
 					'design'  => __( 'Design', 'm7tawa-faq-manager-posts' ),
 					'ai'      => __( 'AI FAQ', 'm7tawa-faq-manager-posts' ),
+					'anchors' => __( 'SEO & Anchors', 'm7tawa-faq-manager-posts' ),
 					'schema'  => __( 'Schema', 'm7tawa-faq-manager-posts' ),
 					'tools'   => __( 'Tools', 'm7tawa-faq-manager-posts' ),
 					'about'   => __( 'About / Status', 'm7tawa-faq-manager-posts' ),
@@ -344,6 +351,19 @@ class M7tawaFAQ_Settings {
 							<div class="m7tawafaq-card-title"><h2><?php esc_html_e( 'How it works', 'm7tawa-faq-manager-posts' ); ?></h2><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></div>
 							<p><?php esc_html_e( 'The generator reads the current article and the FAQ questions already visible in the editor, asks the WordPress AI Client for structured question/answer pairs, validates the response, and places plain text into Bulk Entry for review.', 'm7tawa-faq-manager-posts' ); ?></p>
 							<p class="description"><?php esc_html_e( 'No FAQ is saved automatically. Existing FAQ items are never overwritten by the AI generator.', 'm7tawa-faq-manager-posts' ); ?></p>
+						</div>
+					</div>
+				</section>
+
+
+				<section id="m7tawafaq-panel-anchors" class="m7tawafaq-tab-panel" data-m7tawafaq-panel="anchors" role="tabpanel" hidden>
+					<div class="m7tawafaq-dashboard-grid single-column">
+						<div class="m7tawafaq-card">
+							<div class="m7tawafaq-card-title"><h2><?php esc_html_e( 'FAQ question links', 'm7tawa-faq-manager-posts' ); ?></h2><span class="dashicons dashicons-admin-links" aria-hidden="true"></span></div>
+							<label class="m7tawafaq-switch-row"><span><strong><?php esc_html_e( 'Enable direct links to individual questions', 'm7tawa-faq-manager-posts' ); ?></strong><small><?php esc_html_e( 'Adds a stable question anchor to each visible FAQ item so a specific question can be opened with a direct URL.', 'm7tawa-faq-manager-posts' ); ?></small></span><input type="hidden" name="<?php echo esc_attr( self::OPTION ); ?>[enable_question_anchors]" value="0"><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[enable_question_anchors]" value="1" <?php checked( $settings['enable_question_anchors'], 1 ); ?>></label>
+							<label class="m7tawafaq-switch-row"><span><strong><?php esc_html_e( 'Show question link and copy controls', 'm7tawa-faq-manager-posts' ); ?></strong><small><?php esc_html_e( 'Displays a small direct-link control and a copy-link button beside each question.', 'm7tawa-faq-manager-posts' ); ?></small></span><input type="hidden" name="<?php echo esc_attr( self::OPTION ); ?>[show_question_links]" value="0"><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[show_question_links]" value="1" <?php checked( $settings['show_question_links'], 1 ); ?>></label>
+							<label class="m7tawafaq-switch-row"><span><strong><?php esc_html_e( 'Highlight a question opened by its direct link', 'm7tawa-faq-manager-posts' ); ?></strong><small><?php esc_html_e( 'Briefly highlights the target question after the page opens its anchor.', 'm7tawa-faq-manager-posts' ); ?></small></span><input type="hidden" name="<?php echo esc_attr( self::OPTION ); ?>[highlight_anchor_target]" value="0"><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[highlight_anchor_target]" value="1" <?php checked( $settings['highlight_anchor_target'], 1 ); ?>></label>
+							<p class="description"><?php esc_html_e( 'Question links improve on-page navigation. Search engines decide independently whether to show jump links in search results; this setting does not guarantee a search display or ranking change.', 'm7tawa-faq-manager-posts' ); ?></p>
 						</div>
 					</div>
 				</section>

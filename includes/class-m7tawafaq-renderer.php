@@ -35,11 +35,15 @@ class M7tawaFAQ_Renderer {
 		$post_id = absint( $post_id ); if ( isset( $this->rendered_posts[ $post_id ] ) ) { return ''; }
 		$settings = M7tawaFAQ_Settings::get(); $options = M7tawaFAQ_Meta_Box::get_post_options( $post_id );
 		if ( empty( $settings['enabled'] ) || $options['hide_section'] ) { return ''; }
-		$items = M7tawaFAQ_Meta_Box::get_items( $post_id ); if ( empty( $items ) ) { return ''; }
+		$items = array_values( array_filter( M7tawaFAQ_Meta_Box::get_items( $post_id ), function ( $item ) { return empty( $item['hidden'] ); } ) );
+		if ( empty( $items ) ) { return ''; }
 		$this->rendered_posts[ $post_id ] = true; $this->enqueue_assets();
 		$title = '' !== $options['custom_title'] ? $options['custom_title'] : $settings['section_title'];
 		$style = $settings['style']; $initial_state = $settings['initial_state']; $accordion_mode = $settings['accordion_mode']; $icon_style = $settings['icon_style'];
 		$animation = $settings['animation']; $number_questions = ! empty( $settings['number_questions'] ); $title_tag = $settings['title_tag'];
+		$enable_question_anchors = ! empty( $settings['enable_question_anchors'] );
+		$show_question_links = $enable_question_anchors && ! empty( $settings['show_question_links'] );
+		$highlight_anchor_target = ! empty( $settings['highlight_anchor_target'] );
 		$custom_style = '';
 		if ( ! empty( $settings['use_custom_colors'] ) ) {
 			$custom_style = sprintf( '--m7tawafaq-text:%1$s;--m7tawafaq-bg:%2$s;--m7tawafaq-border:%3$s;--m7tawafaq-accent:%4$s;', esc_attr( $settings['question_color'] ), esc_attr( $settings['background_color'] ), esc_attr( $settings['border_color'] ), esc_attr( $settings['icon_color'] ) );
@@ -69,7 +73,8 @@ class M7tawaFAQ_Renderer {
 			if ( ! $has_manual_output ) { return; }
 		}
 		if ( ! empty( $settings['skip_external_faq_schema'] ) && $this->has_known_external_faq( $post_id ) ) { return; }
-		$items = M7tawaFAQ_Meta_Box::get_items( $post_id ); if ( empty( $items ) ) { return; }
+		$items = array_values( array_filter( M7tawaFAQ_Meta_Box::get_items( $post_id ), function ( $item ) { return empty( $item['hidden'] ); } ) );
+		if ( empty( $items ) ) { return; }
 		$entities = array(); foreach ( $items as $item ) { $entities[] = array( '@type' => 'Question', 'name' => wp_strip_all_tags( $item['question'] ), 'acceptedAnswer' => array( '@type' => 'Answer', 'text' => wp_kses_post( $item['answer'] ) ) ); }
 		$schema = array( '@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $entities ); $this->schema_output = true;
 		echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -83,6 +88,16 @@ class M7tawaFAQ_Renderer {
 
 	private function enqueue_assets() {
 		if ( $this->assets_enqueued ) { return; }
-		wp_enqueue_style( 'm7tawafaq-frontend', M7TAWAFAQ_URL . 'assets/css/frontend.css', array(), M7TAWAFAQ_VERSION ); wp_enqueue_script( 'm7tawafaq-frontend', M7TAWAFAQ_URL . 'assets/js/frontend.js', array(), M7TAWAFAQ_VERSION, true ); $this->assets_enqueued = true;
+		wp_enqueue_style( 'm7tawafaq-frontend', M7TAWAFAQ_URL . 'assets/css/frontend.css', array(), M7TAWAFAQ_VERSION );
+		wp_enqueue_script( 'm7tawafaq-frontend', M7TAWAFAQ_URL . 'assets/js/frontend.js', array(), M7TAWAFAQ_VERSION . '-anchor-open', true );
+		wp_localize_script(
+			'm7tawafaq-frontend',
+			'm7tawafaqFrontend',
+			array(
+				'copied'     => __( 'Question link copied.', 'm7tawa-faq-manager-posts' ),
+				'copyFailed' => __( 'Could not copy the link. Open the question link and copy the address bar URL.', 'm7tawa-faq-manager-posts' ),
+			)
+		);
+		$this->assets_enqueued = true;
 	}
 }

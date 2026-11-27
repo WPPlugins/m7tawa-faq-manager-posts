@@ -72,7 +72,7 @@ final class M7tawaFAQ_Plugin {
 		$key = plugin_basename( M7TAWAFAQ_FILE );
 		if ( isset( $plugins[ $key ] ) ) {
 			$plugins[ $key ]['Description'] = __(
-				'Create accessible FAQ sections with optional Schema.org FAQPage structured data.',
+				'Create accessible FAQ sections with direct question links, optional WordPress AI assistance, and FAQPage structured data.',
 				'm7tawa-faq-manager-posts'
 			);
 		}
@@ -106,6 +106,7 @@ final class M7tawaFAQ_Plugin {
 								'properties' => array(
 									'question' => array( 'type' => 'string' ),
 									'answer'   => array( 'type' => 'string' ),
+									'hidden'   => array( 'type' => 'integer', 'enum' => array( 0, 1 ) ),
 								),
 							),
 						),

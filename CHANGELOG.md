@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.1.0
+
+- Fixed direct FAQ question links so the targeted answer opens reliably on page load, browser history navigation, and hash changes.
+- Refreshed the front-end script cache version so visitors receive the deep-link behavior fix without changing the plugin version.
+
+- Added stable direct anchors and copy links for individual FAQ questions.
+- Added automatic opening and optional highlighting of questions reached through their anchors.
+- Added SEO & Anchors settings.
+- Added per-question visibility controls; hidden items remain stored and editable but are excluded from the front end and FAQPage schema.
+- Added per-item AI answer improvement and Q&A regeneration actions using the configured WordPress AI Client.
+- Preserved compatibility with existing FAQ records, settings, shortcode, block, and bulk AI workflows.
+- Updated the REST-exposed FAQ meta schema for the optional per-question visibility property while preserving existing FAQ records.
+
 ## 3.0.0
 
 - Added optional FAQ suggestion generation through the built-in WordPress AI Client and site-configured Connectors.

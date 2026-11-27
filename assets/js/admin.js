@@ -154,7 +154,7 @@
 			var index = parseInt(box.getAttribute('data-next-index'), 10) || 0;
 			var holder = document.createElement('div'); holder.innerHTML = template.innerHTML.replace(/\{\{INDEX\}\}/g, index).trim();
 			var item = holder.firstElementChild;
-			if (copyFrom) { item.querySelector('input').value = copyFrom.querySelector('input').value; item.querySelector('textarea').value = copyFrom.querySelector('textarea').value; }
+			if (copyFrom) { item.querySelector('input').value = copyFrom.querySelector('input').value; item.querySelector('textarea').value = copyFrom.querySelector('textarea').value; var sourceHidden = copyFrom.querySelector('.m7tawafaq-item-visibility input'); var targetHidden = item.querySelector('.m7tawafaq-item-visibility input'); if (sourceHidden && targetHidden) targetHidden.checked = sourceHidden.checked; }
 			if (atTop && list.firstChild) list.insertBefore(item, list.firstChild); else list.appendChild(item);
 			box.setAttribute('data-next-index', String(index + 1)); bindItem(item); refreshTitles(); markDirty();
 			return item;
@@ -178,9 +178,54 @@
 			item.querySelector('.m7tawafaq-move-down').addEventListener('click', function () { moveItem(item, 1); });
 			item.querySelector('input').addEventListener('input', function () { checkIncomplete(); checkDuplicates(); markDirty(); });
 			item.querySelector('textarea').addEventListener('input', function () { checkIncomplete(); markDirty(); });
+			var visibility = item.querySelector('.m7tawafaq-item-visibility input');
+			if (visibility) visibility.addEventListener('change', markDirty);
+			Array.prototype.forEach.call(item.querySelectorAll('.m7tawafaq-ai-item-action'), function (button) {
+				button.addEventListener('click', function () { refineItemWithAI(item, button); });
+			});
 			item.addEventListener('dragstart', function () { dragged = item; item.classList.add('is-dragging'); });
 			item.addEventListener('dragend', function () { item.classList.remove('is-dragging'); dragged = null; refreshTitles(); markDirty(); });
 			item.addEventListener('dragover', function (event) { event.preventDefault(); if (!dragged || dragged === item) return; var rect = item.getBoundingClientRect(); list.insertBefore(dragged, event.clientY > rect.top + rect.height / 2 ? item.nextSibling : item); });
+		}
+
+		function refineItemWithAI(item, button) {
+			if (!window.m7tawafaqAdmin || !item || !button) return;
+			var questionField = item.querySelector('input[type="text"]');
+			var answerField = item.querySelector('textarea');
+			var status = item.querySelector('.m7tawafaq-item-ai-status');
+			var spinner = item.querySelector('.m7tawafaq-item-ai-spinner');
+			if (!questionField || !answerField || !questionField.value.trim() || !answerField.value.trim()) {
+				if (status) status.textContent = m7tawafaqAdmin.aiCompleteItem || 'Complete the question and answer first.';
+				return;
+			}
+			var postField = document.getElementById('post_ID');
+			var postData = getEditedPostData();
+			var task = button.getAttribute('data-m7tawafaq-ai-task') || 'improve_answer';
+			var data = new FormData();
+			data.append('action', 'm7tawafaq_refine_ai_faq_item');
+			data.append('nonce', m7tawafaqAdmin.aiNonce || '');
+			data.append('post_id', postField ? postField.value : '0');
+			data.append('task', task);
+			data.append('title', postData.title || '');
+			data.append('content', postData.content || '');
+			data.append('question', questionField.value);
+			data.append('answer', answerField.value);
+			var buttons = item.querySelectorAll('.m7tawafaq-ai-item-action');
+			Array.prototype.forEach.call(buttons, function (control) { control.disabled = true; });
+			if (spinner) spinner.classList.add('is-active');
+			if (status) status.textContent = m7tawafaqAdmin.aiItemWorking || 'Working…';
+			fetch(m7tawafaqAdmin.ajaxUrl || window.ajaxurl, { method: 'POST', credentials: 'same-origin', body: data })
+				.then(function (response) { return response.json(); })
+				.then(function (payload) {
+					if (!payload || !payload.success || !payload.data) throw new Error(payload && payload.data && payload.data.message ? payload.data.message : (m7tawafaqAdmin.aiItemError || 'Could not update this FAQ item.'));
+					if (task === 'improve_answer') answerField.value = payload.data.answer || answerField.value;
+					else { questionField.value = payload.data.question || questionField.value; answerField.value = payload.data.answer || answerField.value; }
+					item.classList.add('is-ai-generated');
+					if (status) status.textContent = task === 'improve_answer' ? (m7tawafaqAdmin.aiItemImproved || 'Answer improved. Review it before updating the post.') : (m7tawafaqAdmin.aiItemRegenerated || 'Question and answer regenerated. Review them before updating the post.');
+					checkIncomplete(); checkDuplicates(); markDirty();
+				})
+				.catch(function (error) { if (status) status.textContent = error.message || m7tawafaqAdmin.aiItemError || 'Could not update this FAQ item. Your existing text was kept.'; })
+				.finally(function () { Array.prototype.forEach.call(buttons, function (control) { control.disabled = false; }); if (spinner) spinner.classList.remove('is-active'); });
 		}
 
 		function getEditedPostData() {

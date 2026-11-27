@@ -2,13 +2,13 @@
 Contributors: aymanabdullahdev
 Tags: faq, schema, faqpage, accordion, accessibility
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.0.0
+Stable tag: 3.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Create accessible FAQ sections with manual, bulk, and optional WordPress AI-assisted entry plus FAQPage structured data.
+Create accessible FAQ accordions with direct question links, manual and bulk entry, optional WordPress AI assistance, and FAQPage structured data.
 
 == Description ==
 
@@ -16,9 +16,14 @@ M7tawa FAQ Manager for Posts lets you create and display accessible FAQ accordio
 
 Version 3.0.0 adds optional AI-assisted FAQ drafting through the built-in WordPress AI Client and site-configured Connectors. AI suggestions can be generated from new or existing posts, reviewed in Bulk Entry, then added to the current FAQ list or used to replace it only after explicit user confirmation. The update also introduces a redesigned tabbed settings screen while preserving existing FAQ data, option keys, shortcode, block identity, front-end HTML, and FAQPage structured data behavior.
 
+Version 3.1.0 adds direct links to individual FAQ questions, one-click question-link copying, automatic opening and highlighting of linked questions, optional per-question visibility controls, and per-item AI tools to improve an answer or regenerate a question-and-answer pair. Existing FAQ records remain readable; items without the new visibility flag continue to display normally.
+
 Features:
 
 * Up to 10 questions and answers per post.
+* Direct, stable question anchors with copy-link controls and automatic opening of linked FAQ items.
+* Optional per-question visibility control; hidden items remain saved in the editor and are excluded from front-end output and FAQPage schema.
+* Per-item WordPress AI actions to improve an answer or regenerate a question-and-answer pair; results remain drafts until the post is updated.
 * Manual entry plus fast bulk entry using alternating question/answer lines.
 * Optional AI-assisted FAQ suggestions through the built-in WordPress AI Client and configured Connectors.
 * Drag-and-drop ordering without jQuery.
@@ -59,11 +64,11 @@ No. All interactions use lightweight vanilla JavaScript.
 
 M7tawa FAQ Manager for Posts does not set tracking cookies and does not create custom database tables. FAQ content and plugin settings stay in the WordPress site database.
 
-When the optional AI FAQ Generation feature is enabled and a user explicitly clicks Generate with AI or Test AI Setup, relevant article content and existing FAQ text may be sent through the built-in WordPress AI Client to the AI provider configured by the site administrator under Settings > Connectors. The plugin does not store provider API keys and does not keep a separate AI request or response history.
+When optional AI features are enabled and an authorized user explicitly clicks Generate with AI, Improve answer with AI, Regenerate Q&A, or Test AI Setup, relevant article content and the selected FAQ text may be sent through the built-in WordPress AI Client to the AI provider configured by the site administrator under Settings > Connectors. The plugin does not store provider API keys and does not keep a separate AI request or response history.
 
 == External services ==
 
-The optional AI FAQ Generation feature uses the WordPress AI Client and WordPress Connectors infrastructure. WordPress routes the request to an AI provider selected and configured by the site administrator. The plugin does not connect to a hard-coded AI provider of its own. Data is sent only when an authorized user explicitly requests AI generation or runs the connection test. The configured provider's own terms and privacy policy apply to those requests.
+The optional AI FAQ Generation feature uses the WordPress AI Client and WordPress Connectors infrastructure. WordPress routes the request to an AI provider selected and configured by the site administrator. The plugin does not connect to a hard-coded AI provider of its own. Data is sent only when an authorized user explicitly requests AI generation, an individual FAQ improvement or regeneration, or a connection test. The configured provider's own terms and privacy policy apply to those requests.
 
 == Translations ==
 
@@ -71,10 +76,22 @@ The plugin uses standard WordPress internationalization functions. English is th
 
 == Upgrade Notice ==
 
+= 3.1.0 =
+Adds direct links to FAQ questions, automatic answer opening, question highlighting, per-question visibility, and AI tools to improve answers or regenerate Q&A. Existing FAQs remain visible; no migration is required.
 = 3.0.0 =
 Adds optional WordPress AI-assisted FAQ drafting, support for existing posts, Add/Replace review workflows, and a redesigned settings interface while preserving existing FAQ data and front-end behavior.
 
 == Changelog ==
+
+= 3.1.0 =
+* Added stable, per-question anchor IDs that remain unchanged when answers are edited or FAQ items are reordered.
+* Added direct-link and copy-link controls for FAQ questions, plus automatic accordion opening and optional visual highlighting when a question anchor is opened.
+* Added an SEO & Anchors settings tab with independent controls for question anchors, visible link controls, and target highlighting.
+* Added an optional per-question visibility toggle. Hidden items remain in the editor and stored data but are excluded from front-end FAQ output and FAQPage JSON-LD. Existing items without a visibility flag remain visible.
+* Added per-item AI actions to improve an answer or regenerate a question-and-answer pair through the configured WordPress AI Client. Results are applied to the editor only after a successful response and are not saved automatically.
+* Kept the existing bulk generation, Add/Replace workflows, shortcode, block name, global settings keys, and existing FAQ data format backward-compatible.
+* Updated the REST-exposed FAQ meta schema for the optional per-question visibility property without requiring a migration of existing FAQ items.
+* Updated the REST-exposed FAQ meta schema to support the optional per-question visibility property while keeping existing FAQ records backward-compatible.
 
 = 3.0.0 =
 * Added optional AI-assisted FAQ generation using the built-in WordPress AI Client and site-configured Connectors.

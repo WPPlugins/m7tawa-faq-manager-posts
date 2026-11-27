@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       M7tawa FAQ Manager for Posts
- * Description:       Create accessible FAQ sections with optional Schema.org FAQPage structured data.
- * Version:           3.0.0
+ * Description:       Create accessible FAQ sections with direct question links, optional WordPress AI assistance, and FAQPage structured data.
+ * Version:           3.1.0
  * Author:            Ayman Abdullah
  * Author URI:        https://m7tawa.com
  * Text Domain:       m7tawa-faq-manager-posts
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'M7TAWAFAQ_VERSION', '3.0.0' );
+define( 'M7TAWAFAQ_VERSION', '3.1.0' );
 define( 'M7TAWAFAQ_FILE', __FILE__ );
 define( 'M7TAWAFAQ_DIR', plugin_dir_path( __FILE__ ) );
 define( 'M7TAWAFAQ_URL', plugin_dir_url( __FILE__ ) );

@@ -17,7 +17,9 @@
 			var count = useSelect(function (select) {
 				var meta = select('core/editor').getEditedPostAttribute('meta') || {};
 				var items = meta._m7tawafaq_faq_items || [];
-				return items.length;
+				var visibleCount = 0;
+				items.forEach(function (item) { if (!item || !item.hidden) visibleCount++; });
+				return visibleCount;
 			}, []);
 
 			return el(

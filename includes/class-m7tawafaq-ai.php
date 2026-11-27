@@ -19,6 +19,7 @@ class M7tawaFAQ_AI {
 	/** Constructor. */
 	public function __construct() {
 		add_action( 'wp_ajax_m7tawafaq_generate_ai_faq', array( $this, 'ajax_generate' ) );
+		add_action( 'wp_ajax_m7tawafaq_refine_ai_faq_item', array( $this, 'ajax_refine_item' ) );
 		add_action( 'wp_ajax_m7tawafaq_test_ai', array( $this, 'ajax_test' ) );
 	}
 
@@ -138,6 +139,71 @@ class M7tawaFAQ_AI {
 				'create_mode'     => $create_mode,
 			)
 		);
+	}
+
+	/** Improve one FAQ answer or regenerate a complete question-and-answer pair. */
+	public function ajax_refine_item() {
+		check_ajax_referer( 'm7tawafaq_ai_generate', 'nonce' );
+		$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+		if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to edit this post.', 'm7tawa-faq-manager-posts' ) ), 403 );
+		}
+		$settings = M7tawaFAQ_Settings::get();
+		if ( empty( $settings['ai_enabled'] ) || ! self::is_available() ) {
+			wp_send_json_error( array( 'message' => __( 'AI FAQ generation is not available. Check the plugin setting and WordPress AI connector.', 'm7tawa-faq-manager-posts' ) ), 400 );
+		}
+		$task = isset( $_POST['task'] ) ? sanitize_key( wp_unslash( $_POST['task'] ) ) : '';
+		if ( ! in_array( $task, array( 'improve_answer', 'regenerate_pair' ), true ) ) {
+			wp_send_json_error( array( 'message' => __( 'The requested AI action is not supported.', 'm7tawa-faq-manager-posts' ) ), 400 );
+		}
+		$question = isset( $_POST['question'] ) ? sanitize_text_field( wp_unslash( $_POST['question'] ) ) : '';
+		$answer   = isset( $_POST['answer'] ) ? sanitize_textarea_field( wp_unslash( $_POST['answer'] ) ) : '';
+		$title    = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
+		$content  = isset( $_POST['content'] ) ? wp_kses_post( wp_unslash( $_POST['content'] ) ) : '';
+		$content  = trim( preg_replace( '/\\s+/u', ' ', wp_strip_all_tags( strip_shortcodes( $content ) ) ) );
+		$content  = function_exists( 'mb_substr' ) ? mb_substr( $content, 0, self::MAX_SOURCE_CHARS ) : substr( $content, 0, self::MAX_SOURCE_CHARS );
+		if ( '' === $question || '' === $answer ) {
+			wp_send_json_error( array( 'message' => __( 'Complete the question and answer before using this AI action.', 'm7tawa-faq-manager-posts' ) ), 400 );
+		}
+		if ( 'improve_answer' === $task ) {
+			$prompt  = "Improve the existing FAQ answer for clarity, accuracy, and usefulness. Preserve the article's language. Use only facts supported by the article and do not add unsupported details. Return only valid JSON: {\"answer\":\"...\"}.\n";
+			$prompt .= "ARTICLE TITLE:\n" . $title . "\nARTICLE CONTENT:\n" . $content . "\nQUESTION:\n" . $question . "\nCURRENT ANSWER:\n" . $answer;
+			$text = $this->generate_text_safely( $prompt, 700 );
+			if ( is_wp_error( $text ) ) {
+				wp_send_json_error( array( 'message' => $text->get_error_message() ), 400 );
+			}
+			$data = $this->decode_ai_json( $text );
+			$new_answer = isset( $data['answer'] ) && is_string( $data['answer'] ) ? sanitize_textarea_field( $data['answer'] ) : '';
+			if ( '' === trim( $new_answer ) ) {
+				wp_send_json_error( array( 'message' => __( 'The AI response did not contain a usable answer. Your existing text was kept.', 'm7tawa-faq-manager-posts' ) ), 400 );
+			}
+			wp_send_json_success( array( 'task' => $task, 'answer' => $new_answer ) );
+		}
+		$prompt  = "Rewrite this FAQ as a more useful question and answer pair for the article. Preserve the article's language. Use only supported facts and do not invent details. Return only valid JSON with this exact shape: {\"question\":\"...\",\"answer\":\"...\"}.\n";
+		$prompt .= "ARTICLE TITLE:\n" . $title . "\nARTICLE CONTENT:\n" . $content . "\nCURRENT QUESTION:\n" . $question . "\nCURRENT ANSWER:\n" . $answer;
+		$text = $this->generate_text_safely( $prompt, 900 );
+		if ( is_wp_error( $text ) ) {
+			wp_send_json_error( array( 'message' => $text->get_error_message() ), 400 );
+		}
+		$data = $this->decode_ai_json( $text );
+		$new_question = isset( $data['question'] ) && is_string( $data['question'] ) ? sanitize_text_field( $data['question'] ) : '';
+		$new_answer   = isset( $data['answer'] ) && is_string( $data['answer'] ) ? sanitize_textarea_field( $data['answer'] ) : '';
+		if ( '' === trim( $new_question ) || '' === trim( $new_answer ) ) {
+			wp_send_json_error( array( 'message' => __( 'The AI response did not contain a complete question-and-answer pair. Your existing text was kept.', 'm7tawa-faq-manager-posts' ) ), 400 );
+		}
+		wp_send_json_success( array( 'task' => $task, 'question' => $new_question, 'answer' => $new_answer ) );
+	}
+
+	/** Decode plain or fenced JSON returned by an AI provider. */
+	private function decode_ai_json( $text ) {
+		$text = is_string( $text ) ? trim( $text ) : '';
+		$text = preg_replace( '/^\\s*```(?:json)?\\s*/i', '', $text );
+		$text = preg_replace( '/\\s*```\\s*$/', '', $text );
+		$data = json_decode( $text, true );
+		if ( ! is_array( $data ) && preg_match( '/\\{.*\\}/s', $text, $matches ) ) {
+			$data = json_decode( $matches[0], true );
+		}
+		return is_array( $data ) ? $data : array();
 	}
 
 	/**

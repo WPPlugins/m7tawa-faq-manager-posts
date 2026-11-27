@@ -69,6 +69,11 @@ class M7tawaFAQ_Meta_Box {
 			'aiGeneratedExact'   => __( 'Generated %d questions. Review them in Bulk Entry before creating FAQ items.', 'm7tawa-faq-manager-posts' ),
 			'replaceConfirm'     => __( 'This will replace the current FAQ items with the reviewed items in Bulk Entry. Continue?', 'm7tawa-faq-manager-posts' ),
 			'aiBadge'            => __( 'AI generated', 'm7tawa-faq-manager-posts' ),
+			'aiItemWorking'      => __( 'Working…', 'm7tawa-faq-manager-posts' ),
+			'aiCompleteItem'     => __( 'Complete the question and answer first.', 'm7tawa-faq-manager-posts' ),
+			'aiItemError'        => __( 'Could not update this FAQ item. Your existing text was kept.', 'm7tawa-faq-manager-posts' ),
+			'aiItemImproved'     => __( 'Answer improved. Review it before updating the post.', 'm7tawa-faq-manager-posts' ),
+			'aiItemRegenerated'  => __( 'Question and answer regenerated. Review them before updating the post.', 'm7tawa-faq-manager-posts' ),
 		) );
 	}
 
@@ -123,12 +128,15 @@ Answer 2', 'm7tawa-faq-manager-posts' ); ?>"></textarea>
 
 	private function render_item( $index, $item ) {
 		?>
+		<?php $m7tawafaq_ai_enabled = ! empty( M7tawaFAQ_Settings::get()['ai_enabled'] ); ?>
 		<div class="m7tawafaq-item" draggable="true"><div class="m7tawafaq-item-head">
 			<button type="button" class="m7tawafaq-drag-handle" aria-label="<?php esc_attr_e( 'Drag to reorder', 'm7tawa-faq-manager-posts' ); ?>" title="<?php esc_attr_e( 'Drag to reorder', 'm7tawa-faq-manager-posts' ); ?>">⋮⋮</button>
 			<strong class="m7tawafaq-item-title"><?php esc_html_e( 'FAQ item', 'm7tawa-faq-manager-posts' ); ?></strong>
 			<button type="button" class="button-link m7tawafaq-move-up" aria-label="<?php esc_attr_e( 'Move up', 'm7tawa-faq-manager-posts' ); ?>">↑</button><button type="button" class="button-link m7tawafaq-move-down" aria-label="<?php esc_attr_e( 'Move down', 'm7tawa-faq-manager-posts' ); ?>">↓</button>
 			<button type="button" class="button-link m7tawafaq-copy-item"><?php esc_html_e( 'Copy', 'm7tawa-faq-manager-posts' ); ?></button><button type="button" class="button-link m7tawafaq-toggle-item" aria-expanded="true"><?php esc_html_e( 'Collapse', 'm7tawa-faq-manager-posts' ); ?></button><button type="button" class="button-link-delete m7tawafaq-remove-item"><?php esc_html_e( 'Remove', 'm7tawa-faq-manager-posts' ); ?></button>
-		</div><div class="m7tawafaq-item-body"><label><span><?php esc_html_e( 'Question', 'm7tawa-faq-manager-posts' ); ?></span><input type="text" name="m7tawafaq_faq_items[<?php echo esc_attr( $index ); ?>][question]" value="<?php echo esc_attr( $item['question'] ); ?>" class="widefat"></label><label><span><?php esc_html_e( 'Answer', 'm7tawa-faq-manager-posts' ); ?></span><textarea name="m7tawafaq_faq_items[<?php echo esc_attr( $index ); ?>][answer]" rows="4" class="widefat"><?php echo esc_textarea( $item['answer'] ); ?></textarea></label></div></div>
+		</div><div class="m7tawafaq-item-body"><label><span><?php esc_html_e( 'Question', 'm7tawa-faq-manager-posts' ); ?></span><input type="text" name="m7tawafaq_faq_items[<?php echo esc_attr( $index ); ?>][question]" value="<?php echo esc_attr( $item['question'] ); ?>" class="widefat"></label><label><span><?php esc_html_e( 'Answer', 'm7tawa-faq-manager-posts' ); ?></span><textarea name="m7tawafaq_faq_items[<?php echo esc_attr( $index ); ?>][answer]" rows="4" class="widefat"><?php echo esc_textarea( $item['answer'] ); ?></textarea></label>
+			<label class="m7tawafaq-item-visibility"><input type="checkbox" name="m7tawafaq_faq_items[<?php echo esc_attr( $index ); ?>][hidden]" value="1" <?php checked( ! empty( $item['hidden'] ), true ); ?>><span><?php esc_html_e( 'Hide this question on the site (keep it in the editor)', 'm7tawa-faq-manager-posts' ); ?></span></label>
+			<?php if ( $m7tawafaq_ai_enabled ) : ?><div class="m7tawafaq-item-ai-actions"><button type="button" class="button m7tawafaq-ai-item-action" data-m7tawafaq-ai-task="improve_answer"><?php esc_html_e( 'Improve answer with AI', 'm7tawa-faq-manager-posts' ); ?></button><button type="button" class="button m7tawafaq-ai-item-action" data-m7tawafaq-ai-task="regenerate_pair"><?php esc_html_e( 'Regenerate Q&A', 'm7tawa-faq-manager-posts' ); ?></button><span class="spinner m7tawafaq-item-ai-spinner"></span><span class="m7tawafaq-item-ai-status" role="status" aria-live="polite"></span></div><?php endif; ?></div></div>
 		<?php
 	}
 
@@ -146,7 +154,15 @@ Answer 2', 'm7tawa-faq-manager-posts' ); ?>"></textarea>
 
 	public static function sanitize_items( $items ) {
 		if ( ! is_array( $items ) ) { return array(); } $clean = array();
-		foreach ( array_slice( $items, 0, self::MAX_ITEMS ) as $item ) { if ( ! is_array( $item ) ) { continue; } $question = isset( $item['question'] ) ? sanitize_text_field( $item['question'] ) : ''; $answer = isset( $item['answer'] ) ? wp_kses_post( $item['answer'] ) : ''; if ( '' === trim( $question ) || '' === trim( wp_strip_all_tags( $answer ) ) ) { continue; } $clean[] = array( 'question' => $question, 'answer' => $answer ); }
+		foreach ( array_slice( $items, 0, self::MAX_ITEMS ) as $item ) {
+			if ( ! is_array( $item ) ) { continue; }
+			$question = isset( $item['question'] ) ? sanitize_text_field( $item['question'] ) : '';
+			$answer   = isset( $item['answer'] ) ? wp_kses_post( $item['answer'] ) : '';
+			if ( '' === trim( $question ) || '' === trim( wp_strip_all_tags( $answer ) ) ) { continue; }
+			$clean_item = array( 'question' => $question, 'answer' => $answer );
+			if ( ! empty( $item['hidden'] ) ) { $clean_item['hidden'] = 1; }
+			$clean[] = $clean_item;
+		}
 		return $clean;
 	}
 	public static function post_option_defaults() { return array( 'hide_section' => 0, 'disable_schema' => 0, 'custom_title' => '', 'position' => 'inherit' ); }
