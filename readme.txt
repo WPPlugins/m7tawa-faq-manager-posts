@@ -4,7 +4,7 @@ Tags: faq, schema, faqpage, accordion, accessibility
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.1.0
+Stable tag: 3.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,12 +76,21 @@ The plugin uses standard WordPress internationalization functions. English is th
 
 == Upgrade Notice ==
 
+= 3.1.1 =
+Fixes automatic dark-mode detection and improves FAQ text, card and link contrast in AymanPress and other dark themes. Existing FAQ data and custom colors are preserved.
+
 = 3.1.0 =
 Adds direct links to FAQ questions, automatic answer opening, question highlighting, per-question visibility, and AI tools to improve answers or regenerate Q&A. Existing FAQs remain visible; no migration is required.
 = 3.0.0 =
 Adds optional WordPress AI-assisted FAQ drafting, support for existing posts, Add/Replace review workflows, and a redesigned settings interface while preserving existing FAQ data and front-end behavior.
 
 == Changelog ==
+
+= 3.1.1 =
+* Fixed parsing of computed RGB/RGBA background colors so automatic dark-mode detection works reliably.
+* Added explicit compatibility with the AymanPress dark-mode class, including immediate color changes during theme switching.
+* Improved contrast of FAQ links, icons, and keyboard focus indicators in automatic dark mode.
+* Preserved custom colors, FAQ data, accordions, direct question links, and structured data; no migration required.
 
 = 3.1.0 =
 * Added stable, per-question anchor IDs that remain unchanged when answers are edited or FAQ items are reordered.

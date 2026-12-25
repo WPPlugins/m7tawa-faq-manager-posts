@@ -11,7 +11,7 @@
 	}
 	function toggleQuestion(section, button) { var expand = button.getAttribute('aria-expanded') !== 'true'; if (expand && section.getAttribute('data-accordion-mode') === 'single') Array.prototype.forEach.call(section.querySelectorAll('.m7tawafaq-question[aria-expanded="true"]'), function(other){ if(other!==button) setState(section, other, false); }); setState(section, button, expand); }
 	function parseBackground(color) {
-		var match = String(color || '').match(/rgba?\\(\\s*(\\d+(?:\\.\\d+)?)\\s*[, ]\\s*(\\d+(?:\\.\\d+)?)\\s*[, ]\\s*(\\d+(?:\\.\\d+)?)(?:\\s*[,/]\\s*(\\d*(?:\\.\\d+)?))?\\s*\\)/i);
+		var match = String(color || '').match(/rgba?\(\s*(\d+(?:\.\d+)?)\s*[, ]\s*(\d+(?:\.\d+)?)\s*[, ]\s*(\d+(?:\.\d+)?)(?:\s*[,/]\s*(\d*(?:\.\d+)?))?\s*\)/i);
 		if (!match) return null;
 		return { r: parseFloat(match[1]), g: parseFloat(match[2]), b: parseFloat(match[3]), a: typeof match[4] === 'undefined' || match[4] === '' ? 1 : parseFloat(match[4]) };
 	}
@@ -35,7 +35,9 @@
 	}
 	function syncTheme(section) {
 		if (section.getAttribute('data-custom-colors') === '1') { section.classList.remove('m7tawafaq-theme-dark'); return; }
-		section.classList.toggle('m7tawafaq-theme-dark', isDarkBackground(surroundingBackground(section)));
+		/* AymanPress uses an explicit root class; other themes use the actual surrounding color. */
+		var explicitDark = document.documentElement.classList.contains('ap-dark');
+		section.classList.toggle('m7tawafaq-theme-dark', explicitDark || isDarkBackground(surroundingBackground(section)));
 	}
 	function initFAQ(section) {
 		if (section.getAttribute('data-m7tawafaq-initialized') === 'true') { syncTheme(section); return; }

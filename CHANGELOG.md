@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.1
+
+- Fixed computed RGB/RGBA color parsing for automatic dark-mode detection.
+- Added immediate AymanPress dark-mode compatibility and improved FAQ link and focus contrast.
+- Preserved custom colors, stored FAQ data, accordion behavior, question anchors, and structured data. No migration required.
+
 ## 3.1.0
 
 - Fixed direct FAQ question links so the targeted answer opens reliably on page load, browser history navigation, and hash changes.
